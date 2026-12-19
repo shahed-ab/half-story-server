@@ -3,11 +3,18 @@ import cors from "cors";
 import { createServer } from "http";
 import { Server, Socket } from "socket.io";
 
-const PORT = 4000;
-const CORS_ORIGIN = "http://localhost:3000";
+const PORT = Number(process.env.PORT) || 4000;
+const CORS_ORIGIN = (process.env.CORS_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
 
 const app = express();
 app.use(cors({ origin: CORS_ORIGIN }));
+
+app.get("/", (_req, res) => {
+  res.json({ status: "ok" });
+});
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
