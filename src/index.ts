@@ -4,10 +4,15 @@ import { createServer } from "http";
 import { Server, Socket } from "socket.io";
 
 const PORT = Number(process.env.PORT) || 4000;
-const CORS_ORIGIN = (process.env.CORS_ORIGIN || "http://localhost:3000")
-  .split(",")
-  .map((o) => o.trim())
-  .filter(Boolean);
+const CORS_ORIGIN = Array.from(
+  new Set([
+    "http://localhost:3000",
+    ...(process.env.CLIENT_URL || "")
+      .split(",")
+      .map((url) => url.trim())
+      .filter(Boolean),
+  ])
+);
 
 const app = express();
 app.use(cors({ origin: CORS_ORIGIN }));
